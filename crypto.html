@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en" id="htmlRoot" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CryptoApex</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        darkBg: '#0f172a',
+                        cardBg: '#1e293b',
+                        lightBg: '#f8fafc',
+                        lightCard: '#ffffff',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-darkBg text-slate-100 dark:bg-darkBg dark:text-slate-100 bg-[#f8fafc] text-slate-800 font-sans min-h-screen flex flex-col transition-colors duration-300" id="bodyRoot">
+
+    <!-- ================= SIGN-IN / WELCOME MODAL & PAGE ================= -->
+    <div id="auth-screen" class="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-cardBg dark:bg-cardBg bg-white border border-slate-700 dark:border-slate-800 rounded-2xl p-8 max-w-md w-full shadow-2xl text-center space-y-6">
+            <div class="space-y-2">
+                <span class="text-3xl font-black bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-transparent">CryptoApex</span>
+                <p class="text-slate-400 text-sm">Secure Staking, Instant Rewards & Trading</p>
+            </div>
+            <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-4 space-y-1">
+                <span class="text-xs text-emerald-400 font-semibold uppercase tracking-wider">Welcome Offer</span>
+                <h3 class="text-3xl font-extrabold text-emerald-400">$200.00</h3>
+                <p class="text-xs text-slate-300">Free registration bonus credited instantly upon login!</p>
+                <p class="text-xs text-amber-400 font-medium pt-1">Make sure you deposit before withdrawal</p>
+            </div>
+            <div class="space-y-3">
+                <input type="email" id="loginEmail" placeholder="Enter your email address" class="w-full bg-slate-900 dark:bg-slate-900 bg-slate-100 border border-slate-700 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-emerald-500">
+                <button onclick="handleLogin()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3.5 rounded-xl transition shadow-lg">Login / Claim $200 Bonus</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Navigation -->
+    <header class="bg-cardBg dark:bg-cardBg bg-white border-b border-slate-700 dark:border-slate-800 sticky top-0 z-40 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <span class="text-xl sm:text-2xl font-black bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-transparent">CryptoApex</span>
+            </div>
+            <div class="flex items-center space-x-3">
+                <!-- Theme Switcher Button -->
+                <button onclick="toggleTheme()" class="p-2 rounded-xl bg-slate-800/50 dark:bg-slate-800/50 bg-slate-200 text-slate-300 dark:text-slate-300 hover:text-emerald-400 transition" title="Toggle Theme">
+                    <svg id="themeIcon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                </button>
+                <div class="hidden sm:flex flex-col text-right">
+                    <span class="text-xs text-slate-400">Total Portfolio</span>
+                    <span class="text-sm font-bold text-emerald-400" id="navBalance">$200.00</span>
+                </div>
+                <div class="w-10 h-10 rounded-full bg-slate-700 dark:bg-slate-700 bg-slate-300 flex items-center justify-center font-bold text-emerald-400 border border-emerald-500/30">
+                    JD
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-24">
+
+        <!-- ================= PAGE 1: HOME ================= -->
+        <div id="page-home" class="page-section space-y-6">
+            <div class="bg-gradient-to-r from-emerald-600 to-cyan-600 rounded-2xl p-6 shadow-xl relative overflow-hidden text-white">
+                <div class="relative z-10">
+                    <h1 class="text-2xl sm:text-3xl font-extrabold">Welcome Bonus Claimed!</h1>
+                    <p class="text-emerald-100 mt-2 text-sm sm:text-base max-w-xl">You have received a $200 sign-in bonus. Use it across our high-yield staking pools right away.</p>
+                    <div class="mt-4 flex space-x-3">
+                        <button onclick="switchPage('deposit')" class="bg-white text-emerald-900 font-bold px-5 py-2.5 rounded-xl shadow hover:bg-slate-100 transition">Deposit Funds</button>
+                        <button onclick="switchPage('reward')" class="bg-emerald-800/50 backdrop-blur border border-emerald-400/30 text-white font-bold px-5 py-2.5 rounded-xl hover:bg-emerald-800/80 transition">View Rewards</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Trading Simulation Dashboard Chart -->
+            <div class="bg-cardBg dark:bg-cardBg bg-white border border-slate-700 dark:border-slate-800 p-5 rounded-2xl shadow-sm space-y-4">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h3 class="font-bold text-white dark:text-white text-slate-900 text-base">Live Trading Market Chart</h3>
+                        <p class="text-xs text-slate-400">Real-time price fluctuations</p>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span class="text-xs font-bold text-emerald-400" id="simChartPrice">$64,280.50</span>
+                    </div>
+                </div>
+                <!-- Simulated SVG Graph Container -->
+                <div class="w-full h-48 bg-slate-900/60 dark:bg-slate-900/60 bg-slate-100 rounded-xl border border-slate-700/60 dark:border-slate-800 relative overflow-hidden flex items-end px-2 pb-2">
+                    <svg class="absolute inset-0 w-full h-full p-2" preserveAspectRatio="none" viewBox="0 0 500 150">
+                        <defs>
+                            <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#10b981" stop-opacity="0.3"/>
+                                <stop offset="100%" stop-color="#10b981" stop-opacity="0.0"/>
+                            </linearGradient>
+                        </defs>
+                        <path id="simulatedAreaPath" d="M0,100 Q60,60 120,80 T240,40 T360,70 T500,20 V150 H0 Z" fill="url(#chartGrad)"></path>
+                        <path id="simulatedLinePath" d="M0,100 Q60,60 120,80 T240,40 T360,70 T500,20" fill="none" stroke="#10b981" stroke-width="2.5"></path>
+                    </svg>
+                    <div class="absolute top-3 left-3 text-[10px] bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded font-mono">BTC/USD +3.45%</div>
+                </div>
+            </div>
+
+            <!-- Quick Stats & Currency Converter Section -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                <div class="bg-cardBg dark:bg-cardBg bg-white border border-slate-700 dark:border-slate-800 p-5 rounded-xl shadow-sm space-y-4">
+                    <span class="text-slate-400 text-sm">Available Balance</span>
+                    <h3 class="text-2xl font-bold text-white dark:text-white text-slate-900" id="homeBalance">$200.00</h3>
+                    <div class="pt-2 border-t border-slate-700 dark:border-slate-800">
+                        <span class="text-slate-400 text-xs">Bonus Status: <strong class="text-emerald-400">Active ($200)</strong></span>
+                    </div>
+                </div>
+
+                <!-- Live Currency Converter (BTC, ETH, BNB) -->
+                <div class="lg:col-span-2 bg-cardBg dark:bg-cardBg bg-white border border-slate-700 dark:border-slate-800 p-5 rounded-xl shadow-sm space-y-3">
+                    <div class="flex justify-between items-center">
+                        <h3 class="font-bold text-white dark:text-white text-slate-900 text-sm">Crypto Price Converter</h3>
+                        <span class="text-[10px] bg-slate-800 text-emerald-400 px-2 py-0.5 rounded">Live Rates</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div class="bg-slate-900/50 dark:bg-slate-900/50 bg-slate-100 p-3 rounded-lg border border-slate-700 dark:border-slate-800">
+                            <span class="text-xs text-slate-400">Bitcoin (BTC)</span>
+                            <div class="text-lg font-bold text-amber-400" id="rateBTC">$64,250.00</div>
+                        </div>
+                        <div class="bg-slate-900/50 dark:bg-slate-900/50 bg-slate-100 p-3 rounded-lg border border-slate-700 dark:border-slate-800">
+                            <span class="text-xs text-slate-400">Ethereum (ETH)</span>
+                            <div class="text-lg font-bold text-cyan-400" id="rateETH">$3,480.00</div>
+                        </div>
+                        <div class="bg-slate-900/50 dark:bg-slate-900/50 bg-slate-100 p-3 rounded-lg border border-slate-700 dark:border-slate-800">
+                            <span class="text-xs text-slate-400">Binance Coin (BNB)</span>
+                            <div class="text-lg font-bold text-yellow-500" id="rateBNB">$585.00</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Staking Pools -->
+            <h2 class="text-xl font-bold text-white dark:text-white text-slate-900 pt-2">Featured Staking Pools</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-cardBg dark:bg-cardBg bg-white border border-slate-700 dark:border-slate-800 rounded-xl p-5 flex flex-col justify-between shadow-sm">
+                    <div>
+                        <div class="flex justify-between items-start">
+                            <h3 class="font-bold text-lg text-white dark:text-white text-slate-900">Ethereum (ETH) Vault</h3>
+                            <span class="bg-emerald-500/10 text-emerald-400 text-xs font-semibold px-2.5 py-1 rounded-full">+12% APY</span>
+                        </div>
+                        <p class="text-slate-400 text-sm mt-2">Low-risk liquidity pool optimized for steady yields.</p>
+                    </div>
+                    <button onclick="switchPage('deposit')" class="mt-6 w-full bg-slate-800 dark:bg-slate-800 bg-slate-100 hover:bg-emerald-600 border border-slate-700 hover:border-emerald-500 text-white dark:text-white text-slate-800 hover:text-white font-medium py-2.5 rounded-lg transition">Invest Pool</button>
+                </div>
+                <div class="bg-cardBg dark:bg-cardBg bg-white border border-slate-700 dark:border-slate-800 rounded-xl p-5 flex flex-col justify-between shadow-sm">
+                    <div>
+                        <div class="flex justify-between items-start">
+                            <h3 class="font-bold text-lg text-white dark:text-white text-slate-900">Binance Coin (BNB) Staking</h3>
+                            <span class="bg-amber-500/10 text-amber-400 text-xs font-semibold px-2.5 py-1 rounded-full">+18% APY</span>
+                        </div>
+                        <p class="text-slate-400 text-sm mt-2">High-performance compounding pool on BSC network.</p>
+                    </div>
+                    <button onclick="switchPage('deposit')" class="mt-6 w-full bg-slate-800 dark:bg-slate-800 bg-slate-100 hover:bg-emerald-600 border border-slate-700 hover:border-emerald-500 text-white dark:text-white text-slate-800 hover:text-white font-medium py-2.5 rounded-lg transition">Invest Pool</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= PAGE 2: PROFILE ================= -->
+        <div id="page-profile" class="page-section hidden space-y-6">
+            <h2 class="text-2xl font-bold text-white dark:text-white text-slate-900">Account Profile</h2>
+            <div class="bg-cardBg dark:bg-cardBg bg-white border border-slate-700 dark:border-slate-800 rounded-2xl p-6 flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-6 shadow-sm">
+                <div class="w-20 h-20 rounded-full bg-slate-700 dark:bg-slate-700 bg-slate-200 flex items-center justify-center text-3xl font-bold text-emerald-400 border-2 border-emerald-500">
+                    JD
+                </div>
+                <div class="text-center sm:text-left">
+                    <h3 class="text-xl font-bold text-white dark:text-white text-slate-900" id="profileEmailDisplay">investor@example.com</h3>
+                    <p class="text-slate-400 text-sm">Welcome Bonus Credited: <span class="text-emerald-400 font-semibold">$200.00</span></p>
+                    <span class="inline-block mt-2 bg-emerald-500/10 text-emerald-400 text-xs px-3 py-1 rounded-full font-medium">KYC Verified Tier 2</span>
+                </div>
+            </div>
+
+            <!-- Profile Details Form -->
+            <div class="bg-cardBg dark:bg-cardBg bg-white border border-slate-700 dark:border-slate-800 rounded-2xl p-6 space-y-4 shadow-sm">
+                <h3 class="text-lg font-bold text-white dark:text-white text-slate-900">Security & Settings</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Username</label>
+                        <input type="text" value="cryptotrader_99" class="w-full bg-slate-900 dark:bg-slate-900 bg-slate-100 border border-slate-700 dark:border-slate-800 rounded-lg px-4 py-2.5 text-slate-200 dark:text-slate-200 text-sm focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Registered Phone</label>
+                        <input type="text" value="+1 (555) 382-9011" class="w-full bg-slate-900 dark:bg-slate-900 bg-slate-100 border border-slate-700 dark:border-slate-800 rounded-lg px-4 py-2.5 text-slate-200 dark:text-slate-200 text-sm focus:outline-none focus:border-emerald-500">
+                    </div>
+                </div>
+                <button onclick="alert('Profile settings updated successfully!')" class="bg-emerald-600 hover:bg-emerald-500 text-white font-medium px-6 py-2.5 rounded-lg text-sm transition">Save Changes</button>
+            </div>
+        </div>
+
+        <!-- ================= PAGE 3: REWARD ================= -->
+        <div id="page-reward" class="page-section hidden space-y-6">
+            <h2 class="text-2xl font-bold text-white dark:text-white text-slate-900">Rewards & Staking Yields</h2>
+            <div class="bg-gradient-to-br from-purple-900/40 to-slate-900 border border-purple-500/30 rounded-2xl p-6 text-center shadow-sm">
+                <span class="text-slate-400 text-sm">Unclaimed Staking Reward Balance</span>
+                <div class="text-4xl font-extrabold text-purple-400 mt-2" id="rewardAmount">$35.00</div>
+                <p class="text-slate-400 text-xs mt-1">Accumulating from your active investment balance ($200 Bonus + deposits).</p>
+                <button onclick="claimRewards()" class="mt-5 bg-purple-600 hover:bg-purple-500 text-white font-bold px-8 py-3 rounded-xl shadow-lg transition">Claim All Rewards</button>
+            </div>
+
+            <!-- Referral Program -->
+            <div class="bg-cardBg dark:bg-cardBg bg-white border border-slate-700 dark:border-slate-800 rounded-2xl p-6 space-y-3 shadow-sm">
+                <h3 class="text-lg font-bold text-white dark:text-white text-slate-900">Invite Friends & Earn</h3>
+                <p class="text-slate-400 text-sm">Earn 5% commission on every deposit made by users who join using your referral link.</p>
+                <div class="flex space-x-2 pt-2">
+                    <input type="text" readonly value="https://cryptocurrencyinvestmentplatform.io/ref?code=CRYPTO99" class="w-full bg-slate-900 dark:bg-slate-900 bg-slate-100 border border-slate-700 dark:border-slate-800 rounded-lg px-4 py-2 text-slate-400 text-sm focus:outline-none">
+                    <button onclick="alert('Referral link copied to clipboard!')" class="bg-slate-800 dark:bg-slate-800 bg-slate-200 hover:bg-slate-700 border border-slate-700 dark:border-slate-800 text-white dark:text-white text-slate-800 font-medium px-4 py-2 rounded-lg text-sm transition">Copy</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= PAGE 4: WITHDRAW (Bank details + 4 total options) ================= -->
+        <div id="page-withdraw" class="page-section hidden space-y-6">
+            <h2 class="text-2xl font-bold text-white dark:text-white text-slate-900">Withdraw Funds</h2>
+            <div class="bg-cardBg dark:bg-cardBg bg-white border border-slate-700 dark:border-slate-800 rounded-2xl p-6 space-y-5 max-w-xl mx-auto shadow-sm">
+                <div class="flex justify-between items-center bg-slate-900 dark:bg-slate-900 bg-slate-100 p-4 rounded-xl border border-slate-700 dark:border-slate-800">
+                    <span class="text-slate-400 text-sm">Withdrawable Balance</span>
+                    <span class="font-bold text-emerald-400" id="withdrawAvailable">$200.00</span>
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Select Withdrawal Method (4 Options Available)</label>
+                    <select id="withdrawMethodSelect" onchange="toggleWithdrawalFields()" class="w-full bg-slate-900 dark:bg-slate-900 bg-slate-100 border border-slate-700 dark:border-slate-800 rounded-lg px-4 py-3 text-slate-200 dark:text-slate-200 text-slate-800 text-sm focus:outline-none focus:border-emerald-500">
+                        <option value="bank">Direct Bank Transfer (Mandatory Bank Details)</option>
+                        <option value="usdt">USDT (TRC20 Wallet)</option>
+                        <option value="btc">Bitcoin (BTC Network)</option>
+                        <option value="eth">Ethereum (ERC20 Network)</option>
+                    </select>
+                </div>
+
+                <!-- Mandatory Bank Details Inputs -->
+                <div id="bankDetailsContainer" class="space-y-3 bg-slate-900/60 dark:bg-slate-900/60 bg-slate-100 p-4 rounded-xl border border-slate-700 dark:border-slate-800">
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs font-bold text-emerald-400 uppercase tracking-wider block">Required Bank Information</span>
+                        <button onclick="switchPage('save-bank')" type="button" class="text-xs bg-emerald-600/20 hover:bg-emerald-600/40 text-emerald-400 px-2.5 py-1 rounded-md transition font-medium">Manage Saved Bank Details →</button>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-slate-400 mb-1">Account Holder Name</label>
+                        <input type="text" id="bankName" placeholder="John Doe" class="w-full bg-slate-900 dark:bg-slate-900 bg-white border border-slate-700 dark:border-slate-800 rounded-lg px-3 py-2 text-slate-200 dark:text-slate-200 text-slate-800 text-sm focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-slate-400 mb-1">Bank Name</label>
+                        <input type="text" id="bankInstitution" placeholder="Chase, Bank of America, etc." class="w-full bg-slate-900 dark:bg-slate-900 bg-white border border-slate-700 dark:border-slate-800 rounded-lg px-3 py-2 text-slate-200 dark:text-slate-200 text-slate-800 text-sm focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-slate-400 mb-1">Account Number / IBAN</label>
+                        <input type="text" id="bankAccountNumber" placeholder="Enter full account number" class="w-full bg-slate-900 dark:bg-slate-900 bg-white border border-slate-700 dark:border-slate-800 rounded-lg px-3 py-2 text-slate-200 dark:text-slate-200 text-slate-800 text-sm focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-slate-400 mb-1">Routing Number / SWIFT Code</label>
+                        <input type="text" id="bankRouting" placeholder="Routing code" class="w-full bg-slate-900 dark:bg-slate-900 bg-white border border-slate-700 dark:border-slate-800 rounded-lg px-3 py-2 text-slate-200 dark:text-slate-200 text-slate-800 text-sm focus:outline-none focus:border-emerald-500">
+                    </div>
+                </div>
+
+                <!-- Crypto Address Input (Hidden by default unless crypto selected) -->
+                <div id="cryptoAddressContainer" class="hidden">
+                    <label class="block text-xs text-slate-400 mb-1">Destination Wallet Address</label>
+                    <input type="text" id="withdrawAddressInput" placeholder="Paste full wallet address..." class="w-full bg-slate-900 dark:bg-slate-900 bg-slate-100 border border-slate-700 dark:border-slate-800 rounded-lg px-4 py-3 text-slate-200 dark:text-slate-200 text-slate-800 text-sm focus:outline-none focus:border-emerald-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Amount (USD)</label>
+                    <input type="number" id="withdrawInput" placeholder="0.00" class="w-full bg-slate-900 dark:bg-slate-900 bg-slate-100 border border-slate-700 dark:border-slate-800 rounded-lg px-4 py-3 text-slate-200 dark:text-slate-200 text-slate-800 text-sm focus:outline-none focus:border-emerald-500">
+                </div>
+                <button onclick="processWithdrawal()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-xl transition shadow-lg">Confirm Secure Withdrawal</button>
+            </div>
+        </div>
+
+        <!-- ================= PAGE 4B: SAVE / CHANGE BANK DETAILS ================= -->
+        <div id="page-save-bank" class="page-section hidden space-y-6">
+            <div class="flex items-center justify-between">
+                <h2 class="text-2xl font-bold text-white dark:text-white text-slate-900">Saved Bank Details</h2>
+                <button onclick="switchPage('withdraw')" class="text-xs bg-slate-800 text-slate-300 hover:text-white px-3 py-1.5 rounded-lg border border-slate-700 transition">← Back to Withdraw</button>
+            </div>
+            <div class="bg-cardBg dark:bg-cardBg bg-white border border-slate-700 dark:border-slate-800 rounded-2xl p-6 space-y-5 max-w-xl mx-auto shadow-sm">
+                <p class="text-slate-400 text-sm">Save or update your preferred bank account details securely for quick payouts and future modifications.</p>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Saved Account Holder Name</label>
+                        <input type="text" id="saveBankHolder" placeholder="John Doe" class="w-full bg-slate-900 dark:bg-slate-900 bg-slate-100 border border-slate-700 dark:border-slate-800 rounded-lg px-4 py-2.5 text-slate-200 dark:text-slate-200 text-sm focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Saved Bank Name</label>
+                        <input type="text" id="saveBankName" placeholder="Chase Bank / Bank of America" class="w-full bg-slate-900 dark:bg-slate-900 bg-slate-100 border border-slate-700 dark:border-slate-800 rounded-lg px-4 py-2.5 text-slate-200 dark:text-slate-200 text-sm focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Saved Account Number / IBAN</label>
+                        <input type="text" id="saveBankAcc" placeholder="************1234" class="w-full bg-slate-900 dark:bg-slate-900 bg-slate-100 border border-slate-700 dark:border-slate-800 rounded-lg px-4 py-2.5 text-slate-200 dark:text-slate-200 text-sm focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Routing Code / SWIFT</label>
+                        <input type="text" id="saveBankRouting" placeholder="Routing number" class="w-full bg-slate-900 dark:bg-slate-900 bg-slate-100 border border-slate-700 dark:border-slate-800 rounded-lg px-4 py-2.5 text-slate-200 dark:text-slate-200 text-sm focus:outline-none focus:border-emerald-500">
+                    </div>
+                </div>
+                <button onclick="saveBankDetailsAction()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-xl transition shadow-lg">Save / Update Bank Details</button>
+            </div>
+        </div>
+
+        <!-- ================= PAGE 5: DEPOSIT (4 options with full copyable addresses) ================= -->
+        <div id="page-deposit" class="page-section hidden space-y-6">
+            <h2 class="text-2xl font-bold text-white dark:text-white text-slate-900">Fund Your Account (4 Payment Methods)</h2>
+            <div class="bg-cardBg dark:bg-cardBg bg-white border border-slate-700 dark:border-slate-800 rounded-2xl p-6 space-y-5 max-w-xl mx-auto shadow-sm">
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Select Payment Currency / Method</label>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+                        <button onclick="selectDepositTab('usdt')" id="dep-btn-usdt" class="dep-tab-btn border border-emerald-500 bg-emerald-500/10 text-emerald-400 font-semibold py-2.5 rounded-xl text-xs transition">USDT</button>
+                        <button onclick="selectDepositTab('btc')" id="dep-btn-btc" class="dep-tab-btn border border-slate-700 dark:border-slate-800 bg-slate-900 dark:bg-slate-900 bg-slate-100 text-slate-400 font-semibold py-2.5 rounded-xl text-xs hover:border-slate-500 transition">BTC</button>
+                        <button onclick="selectDepositTab('eth')" id="dep-btn-eth" class="dep-tab-btn border border-slate-700 dark:border-slate-800 bg-slate-900 dark:bg-slate-900 bg-slate-100 text-slate-400 font-semibold py-2.5 rounded-xl text-xs hover:border-slate-500 transition">ETH</button>
+                        <button onclick="selectDepositTab('bnb')" id="dep-btn-bnb" class="dep-tab-btn border border-slate-700 dark:border-slate-800 bg-slate-900 dark:bg-slate-900 bg-slate-100 text-slate-400 font-semibold py-2.5 rounded-xl text-xs hover:border-slate-500 transition">BNB</button>
+                    </div>
+                </div>
+
+                <!-- Address Boxes Container (Fully Copyable Full Addresses) -->
+                <div class="bg-slate-900 dark:bg-slate-900 bg-slate-100 p-4 rounded-xl border border-slate-700 dark:border-slate-800 space-y-3">
+                    
+                    <!-- USDT Address -->
+                    <div id="address-box-usdt" class="deposit-address-pane space-y-2">
+                        <span class="text-xs text-slate-400 block font-medium">Send only TETHER TRON USDT to this TRC20 address:</span>
+                        <div class="bg-slate-950 dark:bg-slate-950 bg-white p-3 rounded-lg border border-slate-800 flex items-center justify-between gap-2">
+                            <span id="full-addr-usdt" class="text-xs text-emerald-400 font-mono break-all select-all">TG1w9jwZB5SXVvM6qM6qFrRAdxmQgN1d1Z</span>
+                            <button onclick="copyFullAddress('full-addr-usdt')" class="shrink-0 bg-emerald-600 hover:bg-emerald-500 text-white text-xs px-3 py-1.5 rounded font-semibold transition">Copy Full Address</button>
+                        </div>
+                    </div>
+
+                    <!-- BTC Address -->
+                    <div id="address-box-btc" class="deposit-address-pane hidden space-y-2">
+                        <span class="text-xs text-slate-400 block font-medium">Send only Bitcoin (BTC) to this address:</span>
+                        <div class="bg-slate-950 dark:bg-slate-950 bg-white p-3 rounded-lg border border-slate-800 flex items-center justify-between gap-2">
+                            <span id="full-addr-btc" class="text-xs text-amber-400 font-mono break-all select-all">bc1q7ppqjwq6v08fyv5u6dd8prahh0pd7xeqypvvg0</span>
+                            <button onclick="copyFullAddress('full-addr-btc')" class="shrink-0 bg-emerald-600 hover:bg-emerald-500 text-white text-xs px-3 py-1.5 rounded font-semibold transition">Copy Full Address</button>
+                        </div>
+                    </div>
+
+                    <!-- ETH Address -->
+                    <div id="address-box-eth" class="deposit-address-pane hidden space-y-2">
+                        <span class="text-xs text-slate-400 block font-medium">Send Ethereum (ETH) or ERC20 tokens to:</span>
+                        <div class="bg-slate-950 dark:bg-slate-950 bg-white p-3 rounded-lg border border-slate-800 flex items-center justify-between gap-2">
+                            <span id="full-addr-eth" class="text-xs text-cyan-400 font-mono break-all select-all">0x7b41C1a40e77De4B4829da55Aa5aC648F2F45026</span>
+                            <button onclick="copyFullAddress('full-addr-eth')" class="shrink-0 bg-emerald-600 hover:bg-emerald-500 text-white text-xs px-3 py-1.5 rounded font-semibold transition">Copy Full Address</button>
+                        </div>
+                    </div>
+
+                    <!-- BNB Address -->
+                    <div id="address-box-bnb" class="deposit-address-pane hidden space-y-2">
+                        <span class="text-xs text-slate-400 block font-medium">Send Binance Coin (BNB / BEP20) to:</span>
+                        <div class="bg-slate-950 dark:bg-slate-950 bg-white p-3 rounded-lg border border-slate-800 flex items-center justify-between gap-2">
+                            <span id="full-addr-bnb" class="text-xs text-yellow-400 font-mono break-all select-all">0x7b41C1a40e77De4B4829da55Aa5aC648F2F45026</span>
+                            <button onclick="copyFullAddress('full-addr-bnb')" class="shrink-0 bg-emerald-600 hover:bg-emerald-500 text-white text-xs px-3 py-1.5 rounded font-semibold transition">Copy Full Address</button>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Simulate Deposit Amount ($)</label>
+                    <input type="number" id="depositInput" placeholder="250" class="w-full bg-slate-900 dark:bg-slate-900 bg-slate-100 border border-slate-700 dark:border-slate-800 rounded-lg px-4 py-3 text-slate-200 dark:text-slate-200 text-slate-800 text-sm focus:outline-none focus:border-emerald-500">
+                </div>
+
+                <!-- Proof of Payment Screenshot Input Field -->
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Upload Proof of Payment (Screenshot / Receipt)</label>
+                    <input type="file" id="depositScreenshot" accept="image/*" class="w-full bg-slate-900 dark:bg-slate-900 bg-slate-100 border border-slate-700 dark:border-slate-800 rounded-lg px-4 py-2.5 text-slate-300 text-sm file:mr-4 file:py-1 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-emerald-600 file:text-white hover:file:bg-emerald-500">
+                </div>
+
+                <button onclick="processDeposit()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-xl transition shadow-lg">Submit Proof & Deposit</button>
+            </div>
+        </div>
+
+        <!-- ================= PAGE 6: DAILY CHECK-IN ================= -->
+        <div id="page-checkin" class="page-section hidden space-y-6">
+            <h2 class="text-2xl font-bold text-white dark:text-white text-slate-900">Daily Check-In Bonus</h2>
+            <div class="bg-cardBg dark:bg-cardBg bg-white border border-slate-700 dark:border-slate-800 rounded-2xl p-6 text-center space-y-4 max-w-xl mx-auto shadow-sm">
+                <p class="text-slate-400 text-sm">Check in every 24 hours to claim free crypto drops on top of your $200 welcome bonus.</p>
+                
+                <div class="grid grid-cols-4 gap-2 pt-2">
+                    <div class="bg-slate-900 dark:bg-slate-900 bg-slate-100 border border-emerald-500 p-3 rounded-xl">
+                        <span class="text-xs text-slate-400 block">Day 1</span>
+                        <span class="text-emerald-400 font-bold text-sm">$1.00</span>
+                    </div>
+                    <div class="bg-slate-900 dark:bg-slate-900 bg-slate-100 border border-slate-700 dark:border-slate-800 p-3 rounded-xl">
+                        <span class="text-xs text-slate-400 block">Day 2</span>
+                        <span class="text-slate-400 font-bold text-sm">$2.00</span>
+                    </div>
+                    <div class="bg-slate-900 dark:bg-slate-900 bg-slate-100 border border-slate-700 dark:border-slate-800 p-3 rounded-xl">
+                        <span class="text-xs text-slate-400 block">Day 3</span>
+                        <span class="text-slate-400 font-bold text-sm">$3.50</span>
+                    </div>
+                    <div class="bg-slate-900 dark:bg-slate-900 bg-slate-100 border border-slate-700 dark:border-slate-800 p-3 rounded-xl">
+                        <span class="text-xs text-slate-400 block">Day 7</span>
+                        <span class="text-amber-400 font-bold text-sm">$10.00</span>
+                    </div>
+                </div>
+
+                <button id="checkinBtn" onclick="performCheckIn()" class="w-full bg-gradient-to-r from-emerald-500 to-cyan-500 hover:opacity-90 text-slate-950 font-extrabold py-3.5 rounded-xl transition shadow-lg">Check-In Now (+ $1.00)</button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Bottom Fixed Navigation Menu Bar -->
+    <nav class="bg-cardBg dark:bg-cardBg bg-white border-t border-slate-700 dark:border-slate-800 fixed bottom-0 left-0 right-0 z-40 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-2 grid grid-cols-6 h-16 text-center text-xs text-slate-400">
+            <button onclick="switchPage('home')" id="nav-btn-home" class="nav-btn flex flex-col items-center justify-center space-y-1 text-emerald-400">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                <span>Home</span>
+            </button>
+            <button onclick="switchPage('profile')" id="nav-btn-profile" class="nav-btn flex flex-col items-center justify-center space-y-1 hover:text-slate-500 dark:hover:text-slate-200">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                <span>Profile</span>
+            </button>
+            <button onclick="switchPage('reward')" id="nav-btn-reward" class="nav-btn flex flex-col items-center justify-center space-y-1 hover:text-slate-500 dark:hover:text-slate-200">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <span>Reward</span>
+            </button>
+            <button onclick="switchPage('withdraw')" id="nav-btn-withdraw" class="nav-btn flex flex-col items-center justify-center space-y-1 hover:text-slate-500 dark:hover:text-slate-200">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path></svg>
+                <span>Withdraw</span>
+            </button>
+            <button onclick="switchPage('deposit')" id="nav-btn-deposit" class="nav-btn flex flex-col items-center justify-center space-y-1 hover:text-slate-500 dark:hover:text-slate-200">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path></svg>
+                <span>Deposit</span>
+            </button>
+            <button onclick="switchPage('checkin')" id="nav-btn-checkin" class="nav-btn flex flex-col items-center justify-center space-y-1 hover:text-slate-500 dark:hover:text-slate-200">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                <span>Check-In</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- App State & JS Handler -->
+    <script>
+        let userBalance = 200.00; // Starts with $200 welcome bonus upon sign in
+        let rewardBalance = 35.00;
+        let isDarkMode = true;
+        let hasDeposited = false; // Tracks if the user has completed a deposit
+
+        // Dynamic Chart Simulator Loop
+        setInterval(() => {
+            const linePath = document.getElementById('simulatedLinePath');
+            const areaPath = document.getElementById('simulatedAreaPath');
+            const priceEl = document.getElementById('simChartPrice');
+            if(!linePath) return;
+
+            // Generate random fluctuations for chart points
+            const p1 = 40 + Math.random() * 40;
+            const p2 = 20 + Math.random() * 60;
+            const p3 = 30 + Math.random() * 50;
+            const p4 = 10 + Math.random() * 40;
+            
+            const newDLine = `M0,100 Q60,${p1} 120,${p2} T240,${p3} T360,${p4} T500,30`;
+            const newDArea = `${newDLine} V150 H0 Z`;
+
+            linePath.setAttribute('d', newDLine);
+            areaPath.setAttribute('d', newDArea);
+
+            const randomPrice = 64000 + Math.random() * 600;
+            priceEl.innerText = `$${randomPrice.toFixed(2)}`;
+        }, 2000);
+
+        function handleLogin() {
+            const emailInput = document.getElementById('loginEmail').value;
+            if(!emailInput) {
+                alert('Please enter a valid email address.');
+                return;
+            }
+            document.getElementById('profileEmailDisplay').innerText = emailInput;
+            document.getElementById('auth-screen').classList.add('hidden');
+            alert('Sign-In successful! Your $200 welcome bonus has been credited.');
+            updateUI();
+        }
+
+        function toggleTheme() {
+            isDarkMode = !isDarkMode;
+            const html = document.getElementById('htmlRoot');
+            const icon = document.getElementById('themeIcon');
+            
+            if(isDarkMode) {
+                html.classList.add('dark');
+                icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>';
+            } else {
+                html.classList.remove('dark');
+                icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>';
+            }
+        }
+
+        function toggleWithdrawalFields() {
+            const method = document.getElementById('withdrawMethodSelect').value;
+            const bankContainer = document.getElementById('bankDetailsContainer');
+            const cryptoContainer = document.getElementById('cryptoAddressContainer');
+
+            if(method === 'bank') {
+                bankContainer.classList.remove('hidden');
+                cryptoContainer.classList.add('hidden');
+            } else {
+                bankContainer.classList.add('hidden');
+                cryptoContainer.classList.remove('hidden');
+            }
+        }
+
+        function selectDepositTab(coin) {
+            // Hide all address panes
+            document.querySelectorAll('.deposit-address-pane').forEach(el => el.classList.add('hidden'));
+            // Remove active style from all tab buttons
+            document.querySelectorAll('.dep-tab-btn').forEach(btn => {
+                btn.classList.remove('border-emerald-500', 'bg-emerald-500/10', 'text-emerald-400');
+                btn.classList.add('border-slate-700', 'bg-slate-900', 'text-slate-400');
+            });
+            // Show selected address pane
+            document.getElementById(`address-box-${coin}`).classList.remove('hidden');
+            // Highlight selected tab button
+            const activeBtn = document.getElementById(`dep-btn-${coin}`);
+            activeBtn.classList.add('border-emerald-500', 'bg-emerald-500/10', 'text-emerald-400');
+            activeBtn.classList.remove('border-slate-700', 'bg-slate-900', 'text-slate-400');
+        }
+
+        function copyFullAddress(elementId) {
+            const textToCopy = document.getElementById(elementId).innerText;
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                alert('Full address copied to clipboard successfully!');
+            }).catch(err => {
+                alert('Failed to copy text: ' + err);
+            });
+        }
+
+        function updateUI() {
+            document.getElementById('navBalance').innerText = `$${userBalance.toFixed(2)}`;
+            document.getElementById('homeBalance').innerText = `$${userBalance.toFixed(2)}`;
+            document.getElementById('withdrawAvailable').innerText = `$${userBalance.toFixed(2)}`;
+            document.getElementById('rewardAmount').innerText = `$${rewardBalance.toFixed(2)}`;
+        }
+
+        function switchPage(pageId) {
+            document.querySelectorAll('.page-section').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`page-${pageId}`).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-emerald-400');
+                btn.classList.add('text-slate-400');
+            });
+            if(document.getElementById(`nav-btn-${pageId}`)) {
+                document.getElementById(`nav-btn-${pageId}`).classList.add('text-emerald-400');
+                document.getElementById(`nav-btn-${pageId}`).classList.remove('text-slate-400');
+            }
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function processDeposit() {
+            const amountInput = document.getElementById('depositInput');
+            const screenshotInput = document.getElementById('depositScreenshot');
+            const val = parseFloat(amountInput.value);
+
+            if(isNaN(val) || val <= 0) {
+                alert('Please enter a valid deposit amount.');
+                return;
+            }
+            if(screenshotInput.files.length === 0) {
+                alert('Please upload a screenshot or receipt showing your proof of payment.');
+                return;
+            }
+
+            alert("Wait while we process your request");
+
+            setTimeout(() => {
+                hasDeposited = true; // Mark deposit as completed
+                alert(`YOU WILL GET YOUR PAYMENT AFTER THREE BUSINESS DAYS. Your proof of payment has been submitted for verification.`);
+                amountInput.value = '';
+                screenshotInput.value = '';
+                switchPage('home');
+            }, 1000);
+        }
+
+        function saveBankDetailsAction() {
+            const h = document.getElementById('saveBankHolder').value;
+            const b = document.getElementById('saveBankName').value;
+            const a = document.getElementById('saveBankAcc').value;
+            if(!h || !b || !a) {
+                alert('Please fill out the required bank fields before saving.');
+                return;
+            }
+            document.getElementById('bankName').value = h;
+            document.getElementById('bankInstitution').value = b;
+            document.getElementById('bankAccountNumber').value = a;
+            alert('Bank details saved and updated successfully!');
+            switchPage('withdraw');
+        }
+
+        function processWithdrawal() {
+            // Check if user has deposited first before allowing any withdrawal
+            if (!hasDeposited) {
+                alert("Deposit First");
+                return;
+            }
+
+            const method = document.getElementById('withdrawMethodSelect').value;
+            const amountInput = document.getElementById('withdrawInput');
+            const val = parseFloat(amountInput.value);
+
+            if(isNaN(val) || val <= 0) {
+                alert('Please enter a valid withdrawal amount.');
+                return;
+            }
+            if(val > userBalance) {
+                alert('Insufficient funds available for withdrawal.');
+                return;
+            }
+
+            if(method === 'bank') {
+                const bName = document.getElementById('bankName').value;
+                const bInst = document.getElementById('bankInstitution').value;
+                const bAcc = document.getElementById('bankAccountNumber').value;
+                if(!bName || !bInst || !bAcc) {
+                    alert('Please fill out all mandatory bank details to withdraw via Bank Transfer.');
+                    return;
+                }
+            } else {
+                const cryptoAddr = document.getElementById('withdrawAddressInput').value;
+                if(!cryptoAddr) {
+                    alert('Please enter a destination wallet address.');
+                    return;
+                }
+            }
+
+            userBalance -= val;
+            updateUI();
+            alert(`Withdrawal request of $${val.toFixed(2)} submitted successfully via ${method.toUpperCase()!=='BANK'?method.toUpperCase():'Bank Transfer'}!`);
+            amountInput.value = '';
+            switchPage('home');
+        }
+
+        function claimRewards() {
+            if(rewardBalance <= 0) {
+                alert('No rewards available to claim right now.');
+                return;
+            }
+            userBalance += rewardBalance;
+            rewardBalance = 0.00;
+            updateUI();
+            alert('Rewards successfully transferred to your main balance!');
+        }
+
+        function performCheckIn() {
+            userBalance += 1.00;
+            updateUI();
+            const btn = document.getElementById('checkinBtn');
+            btn.innerText = "Checked In Today ✓";
+            btn.disabled = true;
+            btn.classList.add('opacity-50', 'cursor-not-allowed');
+            alert('Check-in successful! $1.00 added to your balance.');
+        }
+    </script>
+</body>
+</html>
